@@ -780,7 +780,7 @@ footer .col{max-width:52ch}
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .ms-track{display:flex;gap:16px;width:max-content;animation:msMarquee 42s linear infinite}
-.ms-track:hover{animation-play-state:paused}
+.ms-track:hover,.ms-track.paused{animation-play-state:paused}
 @keyframes msMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .ms-card{flex:0 0 164px;cursor:pointer;position:relative;
   border:1px solid rgba(217,179,108,.18);
@@ -804,14 +804,14 @@ footer .col{max-width:52ch}
 .ms-name{font-family:var(--title);font-weight:400;font-size:15px;letter-spacing:.14em;color:#f4e7cc}
 .ms-date{margin-top:5px;font-size:10.5px;letter-spacing:.05em;color:rgba(226,150,90,.88)}
 .ms-place{margin-top:3px;font-size:10px;color:rgba(154,151,141,.82)}
-/* 消亡：褪色、去色、压暗、轻虚，覆一层暗色纱 */
-.ms-card.dead .ms-ph img{filter:grayscale(.9) sepia(.45) brightness(.6) blur(.7px);opacity:.6}
-.ms-card.dead .ms-veil{opacity:1}
-.ms-card.dead .ms-none{opacity:.55}
+/* 常态：褪色、去色、压暗、轻虚，覆一层暗色纱 —— 滚动时整条带子保持暗调 */
+.ms-card .ms-ph img{filter:grayscale(.9) sepia(.45) brightness(.6) blur(.7px);opacity:.6}
+.ms-card .ms-veil{opacity:1}
+.ms-card .ms-none{opacity:.55}
 /* 悬停时短暂拂去尘色，便于辨认 */
-.ms-card:hover .ms-ph img{filter:grayscale(.22) sepia(.14) brightness(1);opacity:1}
-.ms-card:hover .ms-veil{opacity:.18}
-.ms-card:hover .ms-none{opacity:.9}
+.ms-card:hover .ms-ph img,.ms-card.lit .ms-ph img{filter:grayscale(.22) sepia(.14) brightness(1);opacity:1}
+.ms-card:hover .ms-veil,.ms-card.lit .ms-veil{opacity:.18}
+.ms-card:hover .ms-none,.ms-card.lit .ms-none{opacity:.9}
 /* 蜡烛装饰 */
 .deco-candles{display:flex;gap:34px;justify-content:center;margin-top:12px;position:relative;z-index:1}
 .dc{position:relative;width:8px;height:26px;display:block}
@@ -3750,6 +3750,7 @@ function initMemStrip(){
   strip.innerHTML = '<div class="ms-track">' + group + group + '</div>';
 
   const cards = Array.from(strip.querySelectorAll('.ms-card'));
+  const track = strip.querySelector('.ms-track');
 
   const mTip = document.getElementById('martyrTip');
   let mCloseTimer = null;
@@ -3769,12 +3770,19 @@ function initMemStrip(){
     mTip.innerHTML = html;
     if (mCloseTimer) { clearTimeout(mCloseTimer); mCloseTimer = null; }
     mTip.hidden = false;
+    if (track) track.classList.add('paused');
+    strip.querySelectorAll('.ms-card.lit').forEach(c=> c.classList.remove('lit'));
+    if (cardEl) cardEl.classList.add('lit');
     placeTipOn(mTip, cardEl);
   }
-  function closeMartyr(){ if (mTip) mTip.hidden = true; }
+  function closeMartyr(){
+    if (mTip) mTip.hidden = true;
+    if (track) track.classList.remove('paused');
+    strip.querySelectorAll('.ms-card.lit').forEach(c=> c.classList.remove('lit'));
+  }
   function scheduleCloseMartyr(){
     if (mCloseTimer) clearTimeout(mCloseTimer);
-    mCloseTimer = setTimeout(()=>{ closeMartyr(); mCloseTimer = null; }, 220);
+    mCloseTimer = setTimeout(()=>{ closeMartyr(); mCloseTimer = null; }, 420);
   }
 
   cards.forEach(card=>{
@@ -3786,15 +3794,13 @@ function initMemStrip(){
     mTip.addEventListener('mouseleave', scheduleCloseMartyr);
   }
 
-  /* 进入英烈板块后逐个放映，再触发消亡动效 */
+  /* 进入英烈板块即刻全部显影：不做逐个延时，也不再添加消亡（变暗）状态 */
   let played = false;
   const play = ()=>{
     if (played) return; played = true;
-    cards.forEach((c,i)=>{
-      setTimeout(()=> c.classList.add('in'), i * 280);
-      setTimeout(()=> c.classList.add('dead'), 760 + i * 280);
-    });
+    cards.forEach(c=> c.classList.add('in'));
   };
+  cards.forEach(c=> c.classList.add('in'));
 
   const sec = document.getElementById('martyrs');
   if (sec && sec.classList.contains('on')) play();
