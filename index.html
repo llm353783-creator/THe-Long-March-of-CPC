@@ -547,6 +547,51 @@ h2{
 .sources ol{padding-left:1.4em}
 .sources li{margin-bottom:4px}
 
+/* 矮视口（MacBook 窗口、分屏）压缩五星舞台与浮窗宽度，避免与顶部导览栏相撞 */
+@media (min-width:900px) and (max-height:820px){
+  .star-stage{max-width:560px}
+  .person-tip{width:290px}
+}
+@media (min-width:900px) and (max-height:700px){
+  .star-stage{max-width:470px}
+}
+.map-tip{position:fixed;left:0;top:0;z-index:120;width:400px;
+  max-width:calc(100vw - 24px);overflow-y:auto;overscroll-behavior:contain;
+  padding:15px 17px 17px;
+  background:radial-gradient(120% 100% at 18% 0%,rgba(253,247,232,.99),rgba(240,228,200,.99) 42%,rgba(226,210,175,.99) 100%);
+  color:#2b2419;font-family:var(--serif);font-size:12.5px;line-height:1.8;
+  border:1px solid rgba(120,94,50,.55);border-radius:10px;
+  box-shadow:0 26px 70px rgba(0,0,0,.72);
+  scrollbar-width:thin;
+}
+.map-tip[hidden]{display:none}
+.map-tip .mt-tag{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;letter-spacing:.16em;color:#8f1d1a;margin-bottom:6px}
+.map-tip .mt-tag span+span{color:rgba(74,56,28,.68)}
+.map-tip h3{font-family:var(--title);font-weight:400;font-size:19px;letter-spacing:.08em;color:#26190b;margin:0 0 4px}
+.map-tip .mt-sub{font-size:10.5px;letter-spacing:.16em;color:rgba(74,56,28,.68);margin-bottom:10px}
+.map-tip figure{margin:0 0 12px}
+.map-tip figure img{width:100%;height:128px;object-fit:cover;display:block;border:1px solid rgba(120,94,50,.45)}
+.map-tip figcaption{font-size:10px;color:rgba(74,56,28,.62);margin-top:4px;letter-spacing:.08em}
+.map-tip .mt-sec{margin-top:12px;padding-top:9px;border-top:1px dashed rgba(120,94,50,.35);font-size:10.5px;letter-spacing:.2em;color:#8f1d1a}
+.map-tip p{margin:6px 0;text-indent:2em}
+.map-tip .mini{font-size:12px;line-height:1.75;color:rgba(43,32,17,.92);margin:4px 0}
+.map-tip .ev-block,.map-tip .site-blk{margin:8px 0}
+.map-tip .ev-block b,.map-tip .site-blk .bk-h{color:#3a2410}
+.map-tip .bk-tag{display:inline-block;font-size:10px;padding:1px 7px;border:1px solid rgba(143,29,26,.5);color:#8f1d1a;margin-bottom:3px;letter-spacing:.12em}
+.map-tip .bk-tag.bt{background:#8f1d1a;border-color:#8f1d1a;color:#fff;font-weight:400}
+.map-tip .mt-close{display:block;position:sticky;top:0;margin-left:auto;width:26px;height:26px;
+  padding:0;font-family:var(--serif);font-size:16px;line-height:22px;text-align:center;
+  border:1px solid rgba(120,94,50,.55);border-radius:50%;
+  background:rgba(250,243,226,.96);color:#7a2b1e;cursor:pointer;z-index:3}
+.map-tip .mt-close:hover{background:#8f1d1a;border-color:#8f1d1a;color:#fff}
+.map-tip .bk-h{font-size:13.5px;font-weight:700;margin:2px 0 3px;font-family:var(--title)}
+.map-tip .bk-sub{font-size:10.5px;color:rgba(74,56,28,.68);margin-bottom:5px}
+.map-tip .kv{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;font-size:11px}
+.map-tip .kv b{display:block;color:#8f1d1a;font-weight:400;letter-spacing:.08em}
+.map-tip .quotebox{margin:8px 0;padding:7px 10px;border-left:2px solid rgba(143,29,26,.6);background:rgba(143,29,26,.05)}
+.map-tip .quotebox .q{font-size:12.5px;line-height:1.7}
+.map-tip .quotebox .s{font-size:10px;color:rgba(74,56,28,.62);margin-top:3px}
+
 /* ===================== 数据档案 ===================== */
 #archive{padding-top:70px}
 .arc-search{margin-bottom:14px}
@@ -1836,7 +1881,7 @@ nav .menu a:hover{color:#c8bba2!important}
   <div class="wrap">
     <div class="eyebrow reveal"><i>02</i> 征 途</div>
     <h2 class="reveal">征途 · 山河为证</h2>
-    <p class="lead reveal">卫星地貌底图。十个行军节点连成红线，15 次会议、10 场战役群逐点标注，点开即读会议记录、作战经过与同日大事记。</p>
+    <p class="lead reveal">卫星地貌底图。十个行军节点连成红线，15 次会议、10 场战役群逐点标注，鼠标移到点上，会议记录、作战经过与同日大事记即在图边浮出。</p>
     <div class="hairline reveal"></div>
 
     <div class="map-shell reveal">
@@ -1871,8 +1916,9 @@ nav .menu a:hover{color:#c8bba2!important}
   </div>
 </section>
 
+<!-- 征途地图：点位悬停浮动详情 -->
+<div class="map-tip" id="mapTip" hidden></div>
 
-<!-- ===================== 诗云 ===================== -->
 <section id="poetry">
   <div class="wrap">
     <div class="eyebrow reveal"><i>03</i> 论 述 长 廊 · CHRONICLE</div>
@@ -2323,7 +2369,7 @@ function initMap(){
     backgroundColor:'transparent',
     animationDuration: 600,
     tooltip:{
-      trigger:'item', confine:true, enterable:false,
+      show:false, trigger:'item', confine:true, enterable:false,
       backgroundColor:'rgba(10,9,6,.95)', borderColor:'rgba(217,179,108,.55)',
       padding:[9,13], extraCssText:'backdrop-filter:blur(6px)',
       textStyle:{color:'#f4e6c8',fontSize:12,fontFamily:'Noto Serif SC, serif'},
@@ -2399,11 +2445,108 @@ function initMap(){
     ]
   });
 
-  mapChart.on('click', p=>{
+  /* ---------- 悬停浮窗：点位旁自动浮出原详情，鼠标进入浮窗即锁定可滚动 ---------- */
+  const mapTipEl = document.getElementById('mapTip');
+  let mapTipTimer = null;
+  let mapTipQuietUntil = 0;
+
+  function nodeTipHTML(idx){
+    const n = NODES[idx]; if (!n) return '';
+    const fr = arcRows('force', n.force), br = arcRows('bat', n.battles), mr = arcRows('met', n.meetings);
+    const att = n.attendees ? ARC('att').rows.filter(r => r[0] === n.attendees.meeting) : [];
+    let h = '<div class="mt-tag"><span>'+(n.date||'')+'</span><span>'+(n.place||'')+'</span><span>第 '+String(idx+1).padStart(2,'0')+' 站</span></div>' +
+      '<h3>'+n.name+'</h3><div class="mt-sub">'+(n.ev.type||'事件')+' · 悬停即读</div>';
+    if (IMGS[n.id]) h += '<figure><img src="'+IMGS[n.id]+'" alt="'+n.name+'"><figcaption>'+(IMG_CAP[n.id]||n.place||'')+'</figcaption></figure>';
+    h += '<div class="mt-sec">事 件</div>' +
+      '<div class="mini"><b>'+n.ev.date+' · '+n.ev.place+'</b><br><b style="font-size:13px">'+n.ev.title+'</b></div>' +
+      evParagraphs(n.ev.text).map(t=>'<p>'+t+'</p>').join('');
+    if (n.stats && n.stats.length) h += '<div class="kv">'+n.stats.map(s=>'<div><b>'+s.k+'</b>'+s.v+'</div>').join('')+'</div>';
+    if (n.evs && n.evs.length) h += '<div class="mt-sec">大 事 记</div>' + n.evs.map(e=>
+      '<div class="ev-block"><b>'+e.date+' · '+e.place+'</b><div class="mini">'+e.title+'：'+e.text+'</div></div>').join('');
+    if (fr.length) h += '<div class="mt-sec">兵 力</div>' + fr.map(r=>
+      '<div class="mini"><b>'+r[1]+' · '+r[2]+'</b>　'+r[3]+'</div>').join('');
+    if (br.length) h += '<div class="mt-sec">战 役 与 战 果</div>' + br.map(r=>
+      '<div class="ev-block"><b>'+r[2]+' · '+r[1]+'</b><div class="mini">参战：'+r[3]+'；歼敌 / 伤亡：'+r[4]+'</div><div class="mini">'+r[5]+'</div></div>').join('');
+    if (mr.length) h += '<div class="mt-sec">会 议 · 文 献</div>' + mr.map(r=>
+      '<div class="ev-block"><b>'+r[1]+' · '+r[2]+' · '+r[3]+'</b><div class="mini">性质：'+r[4]+'</div><div class="mini">主要内容：'+r[5]+'</div>'+
+      (r[6] && r[6] !== '—' ? '<div class="quotebox"><div class="q">「'+r[6]+'」</div><div class="s">会议原文摘句</div></div>' : '')+'</div>').join('');
+    if (att.length) h += '<div class="mini"><b>出席人 · '+att.length+' 人次</b>：'+att.slice(0,12).map(r=>r[1]+'（'+r[2]+'）').join('；')+(att.length>12?' …等':'')+'</div>';
+    if (n.quotes && n.quotes.length) h += '<div class="mt-sec">相 关 论 述</div>' + n.quotes.map(q=>
+      '<div class="quotebox"><div class="q">「'+q.text+'」</div><div class="s">'+q.who+' · '+q.when+' · 《'+q.amb+'》</div></div>').join('');
+    return h;
+  }
+
+  function siteTipHTML(idx){
+    const s = MAP_SITES[idx]; if (!s) return '';
+    const sel = s.items, head = sel[0];
+    const hasM = sel.some(x=>x.type==='会议'), hasB = sel.some(x=>x.type==='战役');
+    const badge = hasM && hasB ? '会议 · 战役' : (hasM ? '会议' : '战役');
+    let h = '<div class="mt-tag"><span>'+(head.date||'')+'</span><span>'+(head.place||'')+'</span></div>' +
+      '<h3>'+s.name+'</h3><div class="mt-sub">地图落点 · '+badge+' · 悬停即读</div>';
+    h += sel.map(it => it.type === '会议'
+      ? '<div class="site-blk"><div class="bk-tag">会议</div><div class="bk-h">'+it.title+'</div>' +
+        '<div class="bk-sub">'+it.date+'　'+it.place+'　'+it.nature+'</div>' +
+        '<p><b>出席：</b>'+it.attend+'</p><p><b>内容：</b>'+it.content+'</p><p><b>决议 / 文件：</b>'+it.resolve+'</p>' +
+        (it.quote && it.quote !== '—' ? '<div class="quotebox"><div class="q">「'+it.quote+'」</div><div class="s">原文摘句</div></div>' : '')+'</div>'
+      : '<div class="site-blk"><div class="bk-tag bt">战役</div><div class="bk-h">'+it.title+'</div>' +
+        '<div class="bk-sub">'+it.date+'</div><p><b>参战部队：</b>'+it.force+'</p>' +
+        '<p><b>歼敌 / 伤亡：</b>'+it.loss+'</p><p>'+it.text+'</p></div>').join('');
+    if (s.related && s.related.length) h += '<div class="mt-sec">大 事 记 · 同 地 同 期</div>' + s.related.map(r=>
+      '<div class="ev-block"><b>'+r.date+' · '+r.place+'</b><div class="mini">'+r.title+'：'+r.text+'</div></div>').join('');
+    return h;
+  }
+
+  function placeMapTip(px, py){
+    if (!mapTipEl) return;
+    const host = el.getBoundingClientRect();
+    const gap = navGap();
+    mapTipEl.style.maxHeight = Math.max(200, window.innerHeight - gap - 16) + 'px';
+    const tw = mapTipEl.offsetWidth || 400;
+    const th = mapTipEl.offsetHeight || 300;
+    let left = host.left + px + 26;
+    if (left + tw > window.innerWidth - 12) left = host.left + px - tw - 26;
+    left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+    let top = host.top + py - 36;
+    top = Math.max(gap, Math.min(top, window.innerHeight - th - 12));
+    mapTipEl.style.left = left + 'px';
+    mapTipEl.style.top = top + 'px';
+  }
+  function showMapTip(html, px, py){
+    if (!mapTipEl || !html) return;
+    if (Date.now() < mapTipQuietUntil) return;
+    if (mapTipTimer){ clearTimeout(mapTipTimer); mapTipTimer = null; }
+    mapTipEl.innerHTML = '<button class="mt-close" type="button" aria-label="关闭详情" title="关闭">×</button>' + html;
+    const cb = mapTipEl.querySelector('.mt-close');
+    if (cb) cb.addEventListener('click', ev=>{
+      ev.preventDefault(); ev.stopPropagation();
+      if (mapTipTimer){ clearTimeout(mapTipTimer); mapTipTimer = null; }
+      mapTipQuietUntil = Date.now() + 900;
+      mapTipEl.hidden = true;
+    });
+    mapTipEl.scrollTop = 0;
+    mapTipEl.hidden = false;
+    placeMapTip(px, py);
+  }
+  function hideMapTipSoon(){
+    if (mapTipTimer) clearTimeout(mapTipTimer);
+    mapTipTimer = setTimeout(()=>{ if (mapTipEl) mapTipEl.hidden = true; mapTipTimer = null; }, 320);
+  }
+  if (mapTipEl){
+    mapTipEl.addEventListener('mouseenter', ()=>{ if (mapTipTimer){ clearTimeout(mapTipTimer); mapTipTimer = null; } });
+    mapTipEl.addEventListener('mouseleave', hideMapTipSoon);
+  }
+
+  mapChart.on('mouseover', p=>{
     if (!p || !p.data) return;
-    if (p.seriesName === 'nodes' || p.seriesName === 'hit-n') openNode(p.data.idx);
-    else if (p.seriesName === 'hit-s' || p.seriesName === '会议' || p.seriesName === '战役' || p.seriesName === '会议·战役') openSite(p.data.idx);
+    const raw = p.event && p.event.event;
+    const hostR = el.getBoundingClientRect();
+    const px = raw ? (raw.offsetX != null ? raw.offsetX : (raw.clientX != null ? raw.clientX - hostR.left : 0)) : 0;
+    const py = raw ? (raw.offsetY != null ? raw.offsetY : (raw.clientY != null ? raw.clientY - hostR.top : 0)) : 0;
+    if (p.seriesName === 'nodes' || p.seriesName === 'hit-n') showMapTip(nodeTipHTML(p.data.idx), px, py);
+    else if (p.seriesName === 'hit-s' || p.seriesName === '会议' || p.seriesName === '战役' || p.seriesName === '会议·战役') showMapTip(siteTipHTML(p.data.idx), px, py);
   });
+  mapChart.on('mouseout', hideMapTipSoon);
+  mapChart.getZr().on('globalout', hideMapTipSoon);
   mapChart.on('georoam', queueTerrain);
   mapChart.on('finished', queueTerrain);
   queueTerrain();
@@ -2845,15 +2988,26 @@ function initDanmu() {
 </script>
 <script>
 /* ============ 论述长廊 · 说话人弹窗 ============ */
+/* 顶部导航实际占用高度：浮窗一律从导航下沿开始排布，避免遮住导览栏 */
+function navGap(){
+  const nav = document.querySelector('nav');
+  if (!nav || nav.classList.contains('collapsed')) return 12;
+  const r = nav.getBoundingClientRect();
+  return Math.min(Math.max(12, r.bottom + 12), Math.max(12, window.innerHeight * 0.5));
+}
 function placeTipOn(tip, cardEl) {
   if (!tip || !cardEl) return;
+  const gap = navGap();
+  const availH = Math.max(200, window.innerHeight - gap - 12);
+  tip.style.maxHeight = availH + 'px';
   const r = cardEl.getBoundingClientRect();
-  const tw = tip.offsetWidth || 300;
-  const th = tip.offsetHeight || 200;
+  const tw = Math.min(tip.offsetWidth || 300, window.innerWidth - 24);
+  const th = Math.min(tip.offsetHeight || 200, availH);
   let left = r.right + 12;
   if (left + tw > window.innerWidth - 12) left = r.left - tw - 12;
+  left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
   let top = r.top + r.height / 2 - th / 2;
-  top = Math.max(80, Math.min(top, window.innerHeight - th - 12));
+  top = Math.max(gap, Math.min(top, window.innerHeight - th - 12));
   tip.style.left = left + 'px';
   tip.style.top = top + 'px';
 }
